@@ -1,3 +1,3 @@
 ---
-url: https://sylvainmetayer.github.io/talk-asdf/devfest-nantes-2023/
+url: https://asdf.talks.sylvain.dev/devfest-nantes-2023/
 ---

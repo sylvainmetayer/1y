@@ -1,0 +1,47 @@
+# Liens courts dont la destination est morte : une issue récapitulative, mise à jour
+# d'une semaine sur l'autre tant qu'elle est ouverte. Rien si tout va bien.
+# Sur une pull request, seuls les tests du script tournent.
+name: Contrôle hebdomadaire
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # lundi matin
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/**
+      - package.json
+      - .github/workflows/controle-hebdo.yml
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: mise.toml
+      - run: npm test
+      - if: github.event_name != 'pull_request'
+        run: node scripts/controle-hebdo.js > rapport.md
+      - name: Issue récapitulative
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Contrôle hebdomadaire des liens courts
+        run: |
+          if [ ! -s rapport.md ]; then echo "Rien à signaler"; exit 0; fi
+          printf '\n_Généré par [ce workflow](%s/%s/actions/runs/%s)._\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> rapport.md
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file rapport.md
+          else
+            gh issue create --title "$TITLE" --body-file rapport.md
+          fi

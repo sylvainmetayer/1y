@@ -17,6 +17,10 @@ permissions:
   contents: read
   issues: write
 
+# Deux exécutions simultanées (planifiée + manuelle) créeraient deux issues
+concurrency:
+  group: controle-hebdo
+
 jobs:
   controle:
     runs-on: ubuntu-latest

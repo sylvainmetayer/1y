@@ -73,8 +73,9 @@ test("readLinks : nom court et destination du frontmatter, autres fichiers ignor
   const dir = await mkdtemp(`${tmpdir()}/urls-`);
   await writeFile(`${dir}/a.md`, "---\nurl: https://a.example/x#y\n---\n");
   await writeFile(`${dir}/b.md`, '---\nurl: "https://b.example"\n---\n');
+  await writeFile(`${dir}/c.md`, "---\nurl:\n---\n");
   await writeFile(`${dir}/urls.json`, "{}");
-  assert.deepEqual(await readLinks(dir), { a: "https://a.example/x#y", b: "https://b.example" });
+  assert.deepEqual(await readLinks(dir), { a: "https://a.example/x#y", b: "https://b.example", c: undefined });
 });
 
 test("report : vide si tout va bien, noms courts sans destination sinon", () => {

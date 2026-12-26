@@ -22,6 +22,7 @@ export const classify = (outcome) => {
 const request = async (fetch, url, method) => {
   try {
     const res = await fetch(url, { method, redirect: "follow", headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    await res.body?.cancel(); // sans lire le corps, une réponse GET lourde garde la connexion ouverte
     return { status: res.status };
   } catch (error) {
     return { error };
@@ -51,7 +52,7 @@ export const readLinks = async (dir) =>
         .filter((file) => file.endsWith(".md"))
         .map(async (file) => {
           const text = await readFile(`${dir}/${file}`, "utf8");
-          return [file.slice(0, -3), text.match(/^url:\s*["']?([^\s"']+)/m)?.[1]];
+          return [file.slice(0, -3), text.match(/^url:[ \t]*["']?([^\s"']+)/m)?.[1]];
         })
     )
   );

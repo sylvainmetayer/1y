@@ -23,6 +23,11 @@
   ],
   "packageRules": [
     {
+      "description": "Trois jours d'attente avant toute mise à jour : un paquet piégé est en général retiré avant. Sauf les images Docker : tous les registres ne donnent pas de date.",
+      "matchDatasources": ["!docker"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
       "matchUpdateTypes": ["minor", "patch", "pin", "digest", "lockFileMaintenance"],
       "automerge": true
     },
